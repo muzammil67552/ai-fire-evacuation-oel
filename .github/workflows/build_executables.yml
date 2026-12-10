@@ -1,0 +1,107 @@
+name: Build Standalone Executables
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Build Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build Windows executable
+        run: python build_executable.py
+
+      - name: Verify Windows executable exists
+        shell: pwsh
+        run: |
+          if (-Not (Test-Path "dist/FireEvacuationSimulator.exe")) {
+            Write-Error "dist/FireEvacuationSimulator.exe was not created."
+            exit 1
+          }
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FireEvacuationSimulator-Windows-EXE
+          path: dist/FireEvacuationSimulator.exe
+          if-no-files-found: error
+
+  build-linux-binary:
+    name: Build Linux (x64)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Tkinter and binutils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk binutils
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build Linux binary
+        run: python build_executable.py
+
+      - name: Mark Linux binary executable and verify
+        run: |
+          test -f dist/FireEvacuationSimulator
+          chmod +x dist/FireEvacuationSimulator
+
+      - name: Upload Linux binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FireEvacuationSimulator-Linux-x64
+          path: dist/FireEvacuationSimulator
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-windows-exe, build-linux-binary]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download Windows EXE artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FireEvacuationSimulator-Windows-EXE
+          path: release_assets
+
+      - name: Download Linux binary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: FireEvacuationSimulator-Linux-x64
+          path: release_assets
+
+      - name: Mark Linux binary executable
+        run: chmod +x release_assets/FireEvacuationSimulator
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release_assets/FireEvacuationSimulator.exe
+            release_assets/FireEvacuationSimulator

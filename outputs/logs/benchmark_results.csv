@@ -1,0 +1,14 @@
+scenario,mode,algorithm,total_students,students_escaped,students_trapped,total_evacuation_cost,unweighted_sum_path_cost,last_escape_time,total_danger_entries_weighted,total_nodes_expanded,total_replans,total_execution_time_ms
+Official_OEL_Static,static,BFS,15,15,0,60,23,9,0,86,0,0.3137
+Official_OEL_Static,static,UCS,15,15,0,60,23,9,0,84,0,0.4374
+Official_OEL_Static,static,A* (Manhattan),15,15,0,60,23,9,0,31,0,0.2639
+Official_OEL_Static,static,A* (Euclidean),15,15,0,60,23,9,0,32,0,0.2890
+Official_OEL_SpreadingFire,spreading_fire,BFS,15,15,0,60,23,9,0,86,0,0.2982
+Official_OEL_SpreadingFire,spreading_fire,UCS,15,15,0,60,23,9,0,84,0,1.3279
+Official_OEL_SpreadingFire,spreading_fire,A* (Manhattan),15,15,0,60,23,9,0,31,0,0.7320
+Official_OEL_SpreadingFire,spreading_fire,A* (Euclidean),15,15,0,60,23,9,0,32,0,0.7863
+Stress_Corridor_Static,static,BFS,5,5,0,75,15,9,15,59,0,0.2935
+Stress_Corridor_Static,static,UCS,5,5,0,55,11,11,0,65,0,0.9191
+Stress_Corridor_Static,static,A* (Manhattan),5,5,0,55,11,11,0,19,0,0.4640
+Stress_Corridor_Static,static,A* (Euclidean),5,5,0,55,11,11,0,19,0,0.4075
+Stress_Corridor_SpreadingFire,spreading_fire,A* (Manhattan),5,5,0,65,13,13,0,55,3,2.1142
